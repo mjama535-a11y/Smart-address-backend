@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم التاجر — العنوان الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101C2C; --ink-2:#1B2A40; --sand:#C89B5C; --teal:#1B7A72; --paper:#F6F3EC; --coral:#D9634A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:'Tajawal',sans-serif;min-height:100vh;}
+  .wrap{max-width:960px;margin:0 auto;padding:26px 18px 60px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;color:var(--sand);font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+  h1{font-family:'Cairo',sans-serif;font-weight:800;font-size:clamp(22px,4vw,30px);margin:6px 0 20px;}
+
+  .card{background:var(--ink-2);border:1px solid #2A3A52;border-radius:14px;padding:20px;margin-bottom:16px;}
+  label{display:block;font-size:12px;color:#9FB0C4;margin-bottom:5px;}
+  input{width:100%;background:#0D1826;border:1px solid #33455F;border-radius:8px;color:var(--paper);
+    padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:13px;margin-bottom:12px;}
+  input:focus{outline:2px solid var(--sand);border-color:var(--sand);}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--sand);color:#241A0A;border:none;
+    border-radius:9px;padding:11px 18px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:14px;cursor:pointer;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;border:1px solid #33455F;color:var(--paper);}
+  .btn.small{padding:7px 12px;font-size:12px;}
+
+  #loginView{max-width:420px;margin:60px auto 0;}
+  #dashView{display:none;}
+  .toprow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+  .merchant-name{font-family:'Cairo',sans-serif;font-weight:700;font-size:16px;}
+  .status{font-size:12px;color:#8DA0B8;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #2A3A52;}
+  th{color:#9FB0C4;font-weight:700;font-size:12px;}
+  td.mono{font-family:'IBM Plex Mono',monospace;color:var(--sand);}
+  a.maplink{color:var(--teal);text-decoration:underline;}
+  .empty{color:#8DA0B8;font-size:13px;text-align:center;padding:36px 0;}
+  .errbox{background:#3a1515;border:1px solid var(--coral);color:#F6C9C0;font-size:13px;
+    border-radius:8px;padding:10px 12px;margin-bottom:12px;display:none;}
+  .spin{color:#8DA0B8;font-size:13px;text-align:center;padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">AE · SMART ADDRESS SYSTEM</div>
+  <h1>لوحة تحكم التاجر</h1>
+
+  <div id="loginView" class="card">
+    <label>رابط السيرفر (API URL)</label>
+    <input id="apiUrl" placeholder="https://smart-address-api.onrender.com" value="https://smart-address-api.onrender.com">
+    <label>مفتاح متجرك (API Key)</label>
+    <input id="apiKey" placeholder="الصق مفتاحك هنا">
+    <div class="errbox" id="loginErr"></div>
+    <button class="btn" id="loginBtn" style="width:100%;justify-content:center;">دخول</button>
+  </div>
+
+  <div id="dashView">
+    <div class="card">
+      <div class="toprow">
+        <div>
+          <div class="merchant-name" id="merchantName">—</div>
+          <div class="status" id="merchantStatus"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn small ghost" id="refreshBtn">تحديث</button>
+          <button class="btn small ghost" id="logoutBtn">خروج</button>
+        </div>
+      </div>
+      <div id="ordersWrap"><div class="spin">جارِ التحميل…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const savedUrl = localStorage.getItem('sas_api_url');
+  const savedKey = localStorage.getItem('sas_api_key');
+  if (savedUrl) $('apiUrl').value = savedUrl;
+  if (savedKey) { $('apiKey').value = savedKey; tryLogin(); }
+
+  $('loginBtn').addEventListener('click', tryLogin);
+
+  async function tryLogin(){
+    const apiUrl = $('apiUrl').value.trim().replace(/\/$/, '');
+    const apiKey = $('apiKey').value.trim();
+    const err = $('loginErr');
+    err.style.display = 'none';
+
+    if (!apiUrl || !apiKey){
+      err.textContent = 'الرجاء تعبئة رابط السيرفر والمفتاح.';
+      err.style.display = 'block';
+      return;
+    }
+
+    $('loginBtn').textContent = 'جارِ التحقق…';
+    try {
+      const res = await fetch(`${apiUrl}/api/v1/orders?limit=1`, { headers: { 'x-api-key': apiKey } });
+      if (!res.ok) {
+        const data = await res.json().catch(()=>({}));
+        throw new Error(data.error || 'مفتاح غير صالح أو رابط خاطئ');
+      }
+      localStorage.setItem('sas_api_url', apiUrl);
+      localStorage.setItem('sas_api_key', apiKey);
+      $('loginView').style.display = 'none';
+      $('dashView').style.display = 'block';
+      loadOrders();
+    } catch(e) {
+      err.textContent = 'تعذّر الدخول: ' + e.message;
+      err.style.display = 'block';
+    } finally {
+      $('loginBtn').textContent = 'دخول';
+    }
+  }
+
+  $('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('sas_api_key');
+    location.reload();
+  });
+  $('refreshBtn').addEventListener('click', loadOrders);
+
+  async function loadOrders(){
+    const apiUrl = localStorage.getItem('sas_api_url');
+    const apiKey = localStorage.getItem('sas_api_key');
+    const wrap = $('ordersWrap');
+    wrap.innerHTML = '<div class="spin">جارِ التحميل…</div>';
+
+    try {
+      const res = await fetch(`${apiUrl}/api/v1/orders?limit=100`, { headers: { 'x-api-key': apiKey } });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'فشل الجلب');
+
+      $('merchantName').textContent = 'متجرك';
+      $('merchantStatus').textContent = `${data.orders.length} طلب`;
+
+      if (data.orders.length === 0){
+        wrap.innerHTML = '<p class="empty">لا توجد طلبات بعد.</p>';
+        return;
+      }
+
+      const rows = data.orders.map(o=>{
+        let lat=null, lng=null;
+        try {
+          if (o.location && o.location.coordinates) { lng = o.location.coordinates[0]; lat = o.location.coordinates[1]; }
+        } catch(e){}
+        const mapLink = (lat && lng) ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}` : null;
+        const details = [o.building, o.floor, o.apartment].filter(Boolean).join(' · ');
+        const time = new Date(o.created_at).toLocaleString('ar-AE');
+        return `<tr>
+          <td class="mono">${o.code}</td>
+          <td>${o.emirate || '—'}</td>
+          <td>${details || '—'}</td>
+          <td>${o.delivery_window || '—'}</td>
+          <td>${mapLink ? `<a class="maplink" href="${mapLink}" target="_blank">فتح الموقع</a>` : '—'}</td>
+          <td>${time}</td>
+        </tr>`;
+      }).join('');
+
+      wrap.innerHTML = `<table>
+        <thead><tr><th>الرمز</th><th>الإمارة</th><th>تفاصيل الموقع</th><th>النافذة الزمنية</th><th>الموقع</th><th>التاريخ</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    } catch(e){
+      wrap.innerHTML = `<p class="empty">تعذّر جلب الطلبات: ${e.message}</p>`;
+    }
+  }
+</script>
+</body>
+</html>
