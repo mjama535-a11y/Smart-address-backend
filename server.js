@@ -72,7 +72,7 @@ app.get('/api/v1/orders', authenticateMerchant, async (req, res) => {
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
 
   const { data, error } = await supabase
-    .  .from('orders_view')
+      .from('orders_view')
 
     .select('id, code, emirate, building, floor, apartment, delivery_window, external_order_id, created_at, location')
     .eq('merchant_id', req.merchant.id)
