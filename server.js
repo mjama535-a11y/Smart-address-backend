@@ -74,7 +74,8 @@ app.get('/api/v1/orders', authenticateMerchant, async (req, res) => {
   const { data, error } = await supabase
       .from('orders_view')
 
-    .select('id, code, emirate, building, floor, apartment, delivery_window, external_order_id, created_at, location')
+    .select('id, code, emirate, building, floor, apartment, delivery_window, external_order_id, created_at, lat, lng')
+
     .eq('merchant_id', req.merchant.id)
     .order('created_at', { ascending: false })
     .limit(limit);
