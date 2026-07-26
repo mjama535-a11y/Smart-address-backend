@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام العنوان الذكي — عنوان دقيق لكل شحنة، بضغطة واحدة</title>
+<meta name="description" content="نظام العنوان الذكي يحوّل موقع عميلك إلى رمز رقمي دقيق عند الدفع — يقلل الشحنات المرتجعة ويلغي مكالمات السائقين. لأصحاب متاجر ووكومرس والمتاجر المستقلة في الإمارات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101C2C; --ink-2:#16233A; --ink-3:#1E2E48;
+    --sand:#C89B5C; --sand-dim:#8C6C3D;
+    --teal:#2A9187; --paper:#F6F3EC; --paper-dim:#B9C4D2;
+    --line:#2A3A52;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth; background:var(--ink); color-scheme:dark;}
+  body{
+    background:var(--ink); color:var(--paper);
+    font-family:'Tajawal',sans-serif; line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  main{background:var(--ink);}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px;}
+  a{color:inherit;}
+  h1,h2,h3{font-family:'Cairo',sans-serif;font-weight:800;line-height:1.35;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  :focus-visible{outline:2px solid var(--sand);outline-offset:3px;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(16,28,44,.85);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
+  .brand{font-family:'Cairo',sans-serif;font-weight:800;font-size:16px;letter-spacing:.3px;}
+  .brand span{color:var(--sand);}
+  .nav-cta{
+    background:var(--sand);color:#241A0A;padding:9px 16px;border-radius:9px;
+    font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;
+  }
+
+  .hero{padding:64px 0 40px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;color:var(--sand);font-size:12px;
+    letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
+  }
+  .hero h1{font-size:clamp(28px,5.5vw,46px);max-width:16ch;margin-bottom:18px;}
+  .hero h1 .hl{color:var(--sand);}
+  .hero p.lead{color:var(--paper-dim);font-size:clamp(15px,2.2vw,18px);max-width:56ch;margin-bottom:28px;}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border-radius:10px;
+    padding:13px 22px;font-weight:700;font-size:15px;text-decoration:none;
+    transition:transform .15s, filter .15s;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.07);}
+  .btn-primary{background:var(--sand);color:#241A0A;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper);}
+  .hero-note{color:#7C8CA3;font-size:13px;margin-top:10px;}
+
+  .demo-card{
+    margin-top:48px;background:var(--ink-2);border:1px solid var(--line);
+    border-radius:18px;padding:26px;max-width:520px;
+  }
+  .demo-label{font-size:12px;color:#7C8CA3;margin-bottom:14px;}
+  .demo-map{
+    height:150px;border-radius:12px;position:relative;overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg, #1B2A40 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(90deg, #1B2A40 0 1px, transparent 1px 26px),
+      #14202F;
+    margin-bottom:16px; cursor:pointer; border:1px solid var(--line);
+  }
+  .demo-pin{
+    position:absolute;top:52%;left:47%;width:22px;height:22px;
+    background:var(--coral,#D9634A);border-radius:50% 50% 50% 0;
+    transform:translate(-50%,-100%) rotate(-45deg);
+    box-shadow:0 0 0 4px rgba(217,99,74,.18);
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translate(-50%,-100%) rotate(-45deg);}50%{transform:translate(-50%,-108%) rotate(-45deg);}}
+  .demo-hint{
+    position:absolute;bottom:10px;right:10px;font-size:11px;color:var(--paper-dim);
+    background:rgba(16,28,44,.7);padding:5px 9px;border-radius:6px;
+  }
+  .demo-result{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .stamp{
+    border:2px dashed var(--sand);border-radius:12px;padding:10px 18px;
+    transform:rotate(-2deg); opacity:0; transition:opacity .35s, transform .35s;
+  }
+  .stamp.show{opacity:1;transform:rotate(-2deg) scale(1);}
+  .stamp .code{font-size:20px;font-weight:700;color:var(--sand);letter-spacing:1px;}
+  .stamp .sub{font-size:10px;color:#7C8CA3;margin-top:2px;}
+  .demo-arrow{color:#7C8CA3;font-size:20px;}
+
+  section{padding:56px 0;}
+  .section-head{max-width:60ch;margin-bottom:36px;}
+  .section-head .eyebrow{margin-bottom:10px;}
+  .section-head h2{font-size:clamp(22px,3.6vw,30px);}
+  .section-head p{color:var(--paper-dim);margin-top:10px;font-size:15px;}
+
+  .problem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+  .problem-card{
+    background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:22px;
+  }
+  .problem-card .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--sand);margin-bottom:10px;display:block;}
+  .problem-card h3{font-size:16px;margin-bottom:8px;}
+  .problem-card p{color:var(--paper-dim);font-size:14px;}
+
+  .steps{border-top:1px solid var(--line);}
+  .step{
+    display:grid;grid-template-columns:64px 1fr;gap:20px;padding:26px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .step .num{font-family:'IBM Plex Mono',monospace;color:var(--sand);font-size:26px;font-weight:700;}
+  .step h3{font-size:17px;margin-bottom:6px;}
+  .step p{color:var(--paper-dim);font-size:14.5px;max-width:60ch;}
+
+  .whom-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{
+    border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;
+    background:var(--ink-2);
+  }
+  .chip.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sand);}
+
+  .offer{
+    background:linear-gradient(135deg, var(--ink-2), var(--ink-3));
+    border:1px solid var(--line);border-radius:20px;padding:40px 28px;text-align:center;
+  }
+  .offer .eyebrow{justify-content:center;}
+  .offer h2{font-size:clamp(22px,4vw,30px);max-width:24ch;margin:0 auto 14px;}
+  .offer p{color:var(--paper-dim);max-width:52ch;margin:0 auto 26px;font-size:15px;}
+  .offer .cta-row{justify-content:center;}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:#7C8CA3;font-size:13px;}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;}
+  footer a{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="brand">العنوان<span> الذكي</span></div>
+      <a class="nav-cta" href="https://wa.me/971501009996?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%AD%D8%A8%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A" target="_blank" rel="noopener">جرّبه الآن</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">AE · للمتاجر الإلكترونية في الإمارات</div>
+      <h1>متى آخر مرة اتصل فيك سائق يسأل <span class="hl">"وين بيتك بالضبط؟"</span></h1>
+      <p class="lead">نظام العنوان الذكي يحوّل موقع عميلك عند الدفع إلى رمز رقمي دقيق مرتبط بإحداثيات فعلية — يقلل الشحنات المرتجعة، ويلغي الحاجة لأي اتصال هاتفي مع السائق.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://wa.me/971501009996?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%AD%D8%A8%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AA%D8%AC%D8%B1%D9%8A" target="_blank" rel="noopener">📱 راسلنا واتساب</a>
+        <a class="btn btn-ghost" href="mailto:mjama535@gmail.com?subject=%D8%A7%D9%87%D8%AA%D9%85%D8%A7%D9%85%20%D8%A8%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A">✉️ راسلنا بالإيميل</a>
+      </div>
+      <div class="hero-note">عرض إطلاق: أول 10 متاجر تشترك يستخدمون النظام مجاناً بالكامل.</div>
+
+      <div class="demo-card">
+        <div class="demo-label">جرّب الفكرة الآن — انقر على الخريطة</div>
+        <div class="demo-map" id="demoMap">
+          <div class="demo-pin"></div>
+          <div class="demo-hint">انقر لتوليد الرمز</div>
+        </div>
+        <div class="demo-result">
+          <span class="mono" style="color:#7C8CA3;font-size:13px;">موقع العميل</span>
+          <span class="demo-arrow">←</span>
+          <div class="stamp" id="demoStamp">
+            <div class="code">AE-DXB-482</div>
+            <div class="sub">الرمز الذكي لعنوانه</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">المشكلة</div>
+        <h2>العنوان النصي يكلفك فلوس ووقت</h2>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <span class="tag">// مرتجعات</span>
+          <h3>شحنات ترجع بسبب عنوان غامض</h3>
+          <p>"بجانب مسجد كذا" أو "قرب سوبرماركت X" — عناوين ما تدل السائق على شي دقيق.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag">// مكالمات</span>
+          <h3>سائق يتصل بالعميل كل توصيلة</h3>
+          <p>وقت ضائع، تجربة مزعجة للعميل، وتأخير فعلي بالتسليم.</p>
+        </div>
+        <div class="problem-card">
+          <span class="tag">// تكلفة</span>
+          <h3>تكلفة إعادة الشحن على حسابك</h3>
+          <p>كل مرتجع بسبب عنوان خاطئ يعني شحنة ثانية، وقت أطول، وربح أقل.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">كيف يعمل</div>
+        <h2>ثلاث خطوات، بدون تطبيق يثبّته العميل</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <div><h3>العميل يحدد موقعه بنقرة واحدة عند الدفع</h3><p>زر بسيط يفتح خريطة تفاعلية — العميل يسحب الدبوس لموقعه الفعلي، بدون تطبيق منفصل.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <div><h3>النظام يولّد رمزاً ذكياً فريداً</h3><p>رمز قصير مرتبط بإحداثيات دقيقة (مثال: AE-DXB-482)، يُحفظ مع الطلب تلقائياً.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <div><h3>أنت والسائق تستلمون الموقع مباشرة</h3><p>رابط خريطة جاهز بلوحة تحكمك — بدون أي اتصال هاتفي لتأكيد العنوان.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="whom">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">لمن هذا النظام</div>
+        <h2>يعمل على متجرك أياً كانت منصته</h2>
+        <p>مبني كودجت مستقل — يُركّب بسطر واحد على أي موقع، بدون انتظار موافقة متجر تطبيقات.</p>
+      </div>
+      <div class="whom-row">
+        <span class="chip mono">WooCommerce</span>
+        <span class="chip">متجر ووردبريس خاص</span>
+        <span class="chip">موقع مبني من الصفر</span>
+        <span class="chip">Wix بكود مخصص</span>
+        <span class="chip">أي متجر يقبل إضافة سطر HTML</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="offer">
+    <div class="wrap">
+      <div class="offer">
+        <div class="eyebrow">عرض الإطلاق</div>
+        <h2>أول 10 متاجر تشترك تستخدمه مجاناً بالكامل</h2>
+        <p>بدون بطاقة ائتمان، بدون اشتراك شهري خلال فترة التجربة. راسلنا الآن ونركّبه على متجرك بأنفسنا خلال يوم واحد.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://wa.me/971501009996?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%AD%D8%A8%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AA%D8%AC%D8%B1%D9%8A" target="_blank" rel="noopener">📱 واتساب: 971501009996+</a>
+          <a class="btn btn-ghost" href="mailto:mjama535@gmail.com">✉️ mjama535@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>نظام العنوان الذكي — الإمارات العربية المتحدة</div>
+    <div>
+      <a href="https://wa.me/971501009996" target="_blank" rel="noopener">واتساب</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:mjama535@gmail.com">إيميل</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const map = document.getElementById('demoMap');
+  const stamp = document.getElementById('demoStamp');
+  map.addEventListener('click', () => {
+    stamp.classList.toggle('show');
+  });
+</script>
+</body>
+</html>
