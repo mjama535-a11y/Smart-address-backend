@@ -143,10 +143,8 @@
       }
 
       const rows = data.orders.map(o=>{
-        let lat=null, lng=null;
-        try {
-          if (o.location && o.location.coordinates) { lng = o.location.coordinates[0]; lat = o.location.coordinates[1]; }
-        } catch(e){}
+        const lat = o.lat, lng = o.lng;
+
         const mapLink = (lat && lng) ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}` : null;
         const details = [o.building, o.floor, o.apartment].filter(Boolean).join(' · ');
         const time = new Date(o.created_at).toLocaleString('ar-AE');
