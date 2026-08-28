@@ -136,6 +136,26 @@
   .offer p{color:var(--paper-dim);max-width:52ch;margin:0 auto 26px;font-size:15px;}
   .offer .cta-row{justify-content:center;}
 
+  .lead-form{
+    background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:30px 24px;
+  }
+  .lead-form .row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;}
+  .lead-form .field{flex:1;min-width:220px;}
+  .lead-form label{display:block;font-size:13px;color:var(--paper-dim);margin-bottom:6px;}
+  .lead-form input, .lead-form select{
+    width:100%;background:#0D1826;border:1px solid var(--line);border-radius:9px;
+    color:var(--paper);padding:12px 14px;font-family:'Tajawal',sans-serif;font-size:14px;
+  }
+  .lead-form input:focus, .lead-form select:focus{outline:2px solid var(--sand);border-color:var(--sand);}
+  .lead-submit{
+    width:100%;background:var(--sand);color:#241A0A;border:none;border-radius:10px;
+    padding:14px;font-weight:700;font-size:15px;cursor:pointer;margin-top:6px;
+  }
+  .lead-submit:disabled{opacity:.6;cursor:not-allowed;}
+  .lead-msg{margin-top:14px;font-size:13.5px;display:none;padding:10px 14px;border-radius:9px;}
+  .lead-msg.ok{display:block;background:rgba(42,145,135,.15);color:#8FD8CE;border:1px solid var(--teal);}
+  .lead-msg.err{display:block;background:rgba(217,99,74,.12);color:#F0A08F;border:1px solid #D9634A;}
+
   footer{border-top:1px solid var(--line);padding:30px 0;color:#7C8CA3;font-size:13px;}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;}
   footer a{text-decoration:underline;}
@@ -147,7 +167,7 @@
   <div class="wrap">
     <nav>
       <div class="brand">العنوان<span> الذكي</span></div>
-      <a class="nav-cta" href="https://wa.me/971501009996?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%AD%D8%A8%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A" target="_blank" rel="noopener">جرّبه الآن</a>
+      <a class="nav-cta" href="#waitlist">سجّل اهتمامك</a>
     </nav>
   </div>
 </header>
@@ -261,6 +281,51 @@
       </div>
     </div>
   </section>
+
+  <section id="waitlist">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">سجّل اهتمامك</div>
+        <h2>عبّي بياناتك ونتواصل معك خلال يوم</h2>
+        <p>سواء عندك متجر إلكتروني أو شركة شحن، سجّل الآن وخذ أولوية بعرض الإطلاق المجاني.</p>
+      </div>
+      <form class="lead-form" id="leadForm">
+        <div class="row">
+          <div class="field">
+            <label for="fullName">الاسم الكامل</label>
+            <input id="fullName" name="fullName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="businessName">اسم المتجر / الشركة</label>
+            <input id="businessName" name="businessName" type="text" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="businessType">نوع النشاط</label>
+            <select id="businessType" name="businessType" required>
+              <option value="">اختر...</option>
+              <option value="متجر إلكتروني">متجر إلكتروني</option>
+              <option value="شركة شحن">شركة شحن</option>
+              <option value="آخر">آخر</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="email">البريد الإلكتروني</label>
+            <input id="email" name="email" type="email" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="phone">رقم التواصل / واتساب</label>
+            <input id="phone" name="phone" type="tel" placeholder="971501234567+" required>
+          </div>
+        </div>
+        <button class="lead-submit" type="submit" id="leadSubmitBtn">سجّل اهتمامك الآن</button>
+        <div class="lead-msg" id="leadMsg"></div>
+      </form>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -274,11 +339,51 @@
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase/2.45.0/supabase.min.js"></script>
 <script>
   const map = document.getElementById('demoMap');
   const stamp = document.getElementById('demoStamp');
   map.addEventListener('click', () => {
     stamp.classList.toggle('show');
+  });
+
+  const SUPABASE_URL = 'https://bemcfvzftjvixsgchuah.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_Ae2017STb-4yJpxAHsaPJQ_UJJmeyIJ';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const form = document.getElementById('leadForm');
+  const btn = document.getElementById('leadSubmitBtn');
+  const msg = document.getElementById('leadMsg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'lead-msg';
+    msg.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'جارِ الإرسال...';
+
+    const payload = {
+      full_name: document.getElementById('fullName').value.trim(),
+      business_name: document.getElementById('businessName').value.trim(),
+      business_type: document.getElementById('businessType').value,
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim()
+    };
+
+    try {
+      const { error } = await sb.from('leads').insert(payload);
+      if (error) throw error;
+
+      msg.textContent = '✅ تم التسجيل بنجاح! بنتواصل معك خلال يوم واحد.';
+      msg.className = 'lead-msg ok';
+      form.reset();
+    } catch (err) {
+      msg.textContent = '⚠️ تعذّر الإرسال: ' + (err.message || 'حاول مرة أخرى.');
+      msg.className = 'lead-msg err';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'سجّل اهتمامك الآن';
+    }
   });
 </script>
 </body>
